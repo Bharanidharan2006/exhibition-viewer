@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Mono:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+    <title>exhibition-viewer</title>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- CROSSHAIR (shown when pointer locked) -->
+    <div id="crosshair">
+      <div class="ch-ring"></div>
+      <div class="ch-dot"></div>
+    </div>
+
+    <!-- INTERACT HINT -->
+    <div id="interactHint">
+      <span class="hint-key">E</span>
+      <span class="hint-label">Inspect artwork</span>
+    </div>
+
+    <!-- CONTROLS HINT (shown on load) -->
+    <div id="controlsHint">
+      <div class="controls-inner">
+        <div class="controls-title">Navigation</div>
+        <div class="controls-grid">
+          <span class="key">W A S D</span><span>Move</span>
+          <span class="key">Mouse</span><span>Look around</span>
+          <span class="key">E</span><span>Inspect art</span>
+          <span class="key">Esc</span><span>Release cursor</span>
+        </div>
+        <div class="controls-click">Click anywhere to begin →</div>
+      </div>
+    </div>
+
+    <!-- ART OVERLAY -->
+    <div id="artOverlay" class="hidden">
+      <!-- backdrop blur layer -->
+      <div class="overlay-backdrop" id="closeBackdrop"></div>
+
+      <div class="overlay-panel">
+        <!-- decorative top bar -->
+        <div class="overlay-topbar">
+          <span class="overlay-tag">Original Work</span>
+          <button id="closeBtn" class="overlay-close" title="Close">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <line
+                x1="1"
+                y1="1"
+                x2="11"
+                y2="11"
+                stroke="currentColor"
+                stroke-width="1.2"
+              />
+              <line
+                x1="11"
+                y1="1"
+                x2="1"
+                y2="11"
+                stroke="currentColor"
+                stroke-width="1.2"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- image area -->
+        <div class="overlay-image-wrap">
+          <div class="overlay-image-placeholder">
+            <div class="placeholder-brush b1"></div>
+            <div class="placeholder-brush b2"></div>
+            <div class="placeholder-brush b3"></div>
+          </div>
+          <div class="overlay-image-label">
+            <span id="artMedium">Acrylic on Canvas</span>
+          </div>
+        </div>
+
+        <!-- content -->
+        <div class="overlay-content">
+          <div class="overlay-artist-row">
+            <span class="overlay-artist" id="artArtist">Artist Name</span>
+            <div class="overlay-divider-dot"></div>
+            <span class="overlay-year" id="artYear">2024</span>
+          </div>
+
+          <h2 class="overlay-title" id="artTitle">Artwork Title</h2>
+
+          <p class="overlay-description" id="artDescription">
+            Description of the artwork goes here.
+          </p>
+
+          <div class="overlay-meta-row">
+            <div class="overlay-meta-item">
+              <span class="meta-label">Medium</span>
+              <span class="meta-val" id="artMediumLabel">—</span>
+            </div>
+            <div class="overlay-meta-item">
+              <span class="meta-label">Dimensions</span>
+              <span class="meta-val" id="artDimensions">—</span>
+            </div>
+            <div class="overlay-meta-item">
+              <span class="meta-label">Edition</span>
+              <span class="meta-val">Original</span>
+            </div>
+          </div>
+
+          <div class="overlay-price-row">
+            <div class="overlay-price">
+              <span class="price-currency">₹</span>
+              <span id="artPrice">0</span>
+            </div>
+            <div class="overlay-like">
+              <button id="likeBtn" class="like-btn">
+                <svg width="16" height="15" viewBox="0 0 16 15" fill="none">
+                  <path
+                    d="M8 13.5C8 13.5 1 9 1 4.5C1 2.57 2.57 1 4.5 1C5.93 1 7.17 1.83 8 3C8.83 1.83 10.07 1 11.5 1C13.43 1 15 2.57 15 4.5C15 9 8 13.5 8 13.5Z"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    fill="none"
+                    class="heart-path"
+                  />
+                </svg>
+                <span id="likeCount">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="buyBtn" class="btn-acquire">
+              <span>Acquire This Work</span>
+              <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+                <path
+                  d="M9 1L13 5L9 9M1 5H13"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button class="btn-inquire">Enquire</button>
+          </div>
+
+          <div class="overlay-guarantee">
+            <span
+              >✦ Certificate of Authenticity &nbsp;·&nbsp; Secure Checkout
+              &nbsp;·&nbsp; Free Returns</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

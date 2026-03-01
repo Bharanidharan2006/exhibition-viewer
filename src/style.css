@@ -1,0 +1,628 @@
+/* ─── RESET & BASE ─── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --cream: #f5f0e8;
+  --ink: #1a1510;
+  --muted: #8a7f72;
+  --gold: #c4a265;
+  --gold-deep: #9a7a45;
+  --gold-light: #e8d5aa;
+  --border: rgba(196, 162, 101, 0.25);
+  --border-sub: rgba(26, 21, 16, 0.1);
+  --panel-bg: rgba(245, 240, 232, 0.97);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: "Cormorant Garamond", serif;
+}
+
+canvas {
+  display: block;
+}
+
+/* ─── CROSSHAIR ─── */
+#crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 50;
+  display: none; /* shown via JS when pointer locked */
+}
+
+.ch-ring {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+
+.ch-dot {
+  width: 3px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* when hovering art, crosshair expands */
+#crosshair.on-art .ch-ring {
+  transform: translate(-50%, -50%) scale(1.5);
+  border-color: var(--gold);
+}
+#crosshair.on-art .ch-dot {
+  background: var(--gold);
+}
+
+/* ─── INTERACT HINT ─── */
+#interactHint {
+  position: fixed;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  padding: 0.6rem 1.2rem 0.6rem 0.9rem;
+  border-radius: 2rem;
+  z-index: 60;
+  animation: hintPop 0.25s ease;
+  color: #fff;
+  font-family: "DM Mono", monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+}
+
+@keyframes hintPop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.hint-key {
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 400;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+}
+
+.hint-label {
+  color: rgba(255, 255, 255, 0.75);
+  text-transform: uppercase;
+}
+
+/* ─── CONTROLS HINT ─── */
+#controlsHint {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 60;
+  animation: fadeInHint 0.8s 0.5s ease both;
+}
+
+@keyframes fadeInHint {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.controls-inner {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(196, 162, 101, 0.3);
+  padding: 1.2rem 1.5rem;
+  min-width: 220px;
+}
+
+.controls-title {
+  font-family: "DM Mono", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  font-family: "DM Mono", monospace;
+  font-size: 0.6rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.key {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.85);
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.55rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.controls-click {
+  margin-top: 1rem;
+  font-family: "DM Mono", monospace;
+  font-size: 0.6rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  text-align: right;
+}
+
+/* ─── OVERLAY BACKDROP ─── */
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 8, 5, 0.7);
+  backdrop-filter: blur(6px);
+  z-index: 0;
+  cursor: pointer;
+  animation: backdropIn 0.35s ease;
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ─── ART OVERLAY ─── */
+#artOverlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 200;
+}
+
+#artOverlay.hidden {
+  display: none;
+}
+
+/* noise grain */
+#artOverlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.35;
+}
+
+/* ─── PANEL ─── */
+.overlay-panel {
+  position: relative;
+  z-index: 2;
+  background: var(--panel-bg);
+  width: min(520px, 90vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  animation: panelIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* subtle shadow stack */
+  box-shadow:
+    0 0 0 1px rgba(196, 162, 101, 0.1),
+    0 20px 60px rgba(0, 0, 0, 0.45),
+    0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* scrollbar */
+.overlay-panel::-webkit-scrollbar {
+  width: 4px;
+}
+.overlay-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+.overlay-panel::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+/* ─── TOP BAR ─── */
+.overlay-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.4rem;
+  border-bottom: 1px solid var(--border-sub);
+}
+
+.overlay-tag {
+  font-family: "DM Mono", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.overlay-close {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-sub);
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--muted);
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.overlay-close:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+/* ─── IMAGE AREA ─── */
+.overlay-image-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: #1a1208;
+}
+
+.overlay-image-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    135deg,
+    #1a0e06 0%,
+    #3d1f0a 20%,
+    #7a4520 38%,
+    #c47a35 52%,
+    #e8a862 62%,
+    #c4956a 72%,
+    #3a2515 84%,
+    #1a1208 100%
+  );
+  position: relative;
+  overflow: hidden;
+}
+
+.placeholder-brush {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: overlay;
+}
+.b1 {
+  width: 65%;
+  height: 75%;
+  top: 5%;
+  left: 5%;
+  background: radial-gradient(
+    ellipse,
+    rgba(220, 140, 60, 0.45),
+    transparent 70%
+  );
+}
+.b2 {
+  width: 45%;
+  height: 55%;
+  top: 25%;
+  left: 45%;
+  background: radial-gradient(
+    ellipse,
+    rgba(240, 190, 110, 0.35),
+    transparent 70%
+  );
+}
+.b3 {
+  width: 55%;
+  height: 45%;
+  bottom: -5%;
+  left: 15%;
+  background: radial-gradient(ellipse, rgba(26, 58, 42, 0.55), transparent 70%);
+}
+
+.overlay-image-label {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 1.2rem;
+  font-family: "DM Mono", monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: rgba(232, 213, 170, 0.75);
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 0.25rem 0.65rem;
+  backdrop-filter: blur(8px);
+}
+
+/* gold line accent */
+.overlay-image-wrap::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* ─── CONTENT ─── */
+.overlay-content {
+  padding: 1.8rem 1.8rem 1.5rem;
+}
+
+.overlay-artist-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.overlay-artist {
+  font-family: "DM Mono", monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.overlay-year {
+  font-family: "DM Mono", monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.overlay-divider-dot {
+  width: 3px;
+  height: 3px;
+  background: var(--gold);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+.overlay-title {
+  font-size: 2.1rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.overlay-description {
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 1.4rem;
+}
+
+/* ─── META ROW ─── */
+.overlay-meta-row {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid var(--border-sub);
+  border-bottom: 1px solid var(--border-sub);
+  margin-bottom: 1.5rem;
+}
+
+.overlay-meta-item {
+  flex: 1;
+  padding: 0.85rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border-right: 1px solid var(--border-sub);
+}
+.overlay-meta-item:last-child {
+  border-right: none;
+  padding-left: 1rem;
+}
+.overlay-meta-item:not(:first-child) {
+  padding-left: 1rem;
+}
+
+.meta-label {
+  font-family: "DM Mono", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0.65;
+}
+.meta-val {
+  font-size: 0.92rem;
+  font-weight: 300;
+  color: var(--ink);
+}
+
+/* ─── PRICE ROW ─── */
+.overlay-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.4rem;
+}
+
+.overlay-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.price-currency {
+  font-family: "DM Mono", monospace;
+  font-size: 0.85rem;
+  color: var(--gold-deep);
+}
+
+#artPrice {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1;
+}
+
+/* ─── LIKE BUTTON ─── */
+.like-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 1px solid var(--border-sub);
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: "DM Mono", monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  transition: all 0.2s;
+}
+.like-btn:hover {
+  border-color: #c0453a;
+  color: #c0453a;
+}
+.like-btn.liked {
+  border-color: #c0453a;
+  color: #c0453a;
+  background: rgba(192, 69, 58, 0.05);
+}
+.like-btn.liked .heart-path {
+  fill: #c0453a;
+  stroke: #c0453a;
+}
+
+/* ─── ACTIONS ─── */
+.overlay-actions {
+  display: flex;
+  gap: 0.9rem;
+  margin-bottom: 1.2rem;
+}
+
+.btn-acquire {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  padding: 1rem 1.5rem;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s;
+}
+
+.btn-acquire::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.btn-acquire:hover::before {
+  opacity: 1;
+}
+.btn-acquire:hover {
+  transform: translateY(-1px);
+}
+.btn-acquire span,
+.btn-acquire svg {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-inquire {
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--border-sub);
+  background: transparent;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1rem;
+  color: var(--muted);
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.btn-inquire:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+/* ─── GUARANTEE ─── */
+.overlay-guarantee {
+  text-align: center;
+  font-family: "DM Mono", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  opacity: 0.65;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-sub);
+}
+
+/* ─── HIDDEN UTIL ─── */
+.hidden {
+  display: none !important;
+}
